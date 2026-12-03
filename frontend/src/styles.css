@@ -77,3 +77,11 @@ th, td { padding: 9px 10px; border-bottom: 1px solid var(--线); text-align: lef
 th { background: #f3f6fa; color: var(--次); font-weight: 600; }
 .空 { color: var(--次); }
 .错 { color: #a33; white-space: pre-wrap; }
+.徽亮 {
+  display: inline-block; padding: 2px 10px; border-radius: 999px;
+  background: var(--锈); color: #fff; font-weight: 700;
+}
+.徽灭 {
+  display: inline-block; padding: 2px 10px; border-radius: 999px;
+  background: #eef2f6; color: var(--次); border: 1px solid var(--线);
+}

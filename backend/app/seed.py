@@ -1,5 +1,5 @@
 from app.db import 连接
-from app.modules import 影卷栈
+from app.modules import 影卷栈, 只读挂载钉
 
 空桩说明 = {
     "快照半截回滚": "空桩待实装",
@@ -14,7 +14,6 @@ from app.modules import 影卷栈
     "邻池快照禁串": "空桩待实装",
     "克隆超时作废": "空桩待实装",
     "差分合并闸": "空桩待实装",
-    "只读挂载钉": "空桩待实装",
     "快照链深闸": "空桩待实装",
     "回滚半截撕裂": "空桩待实装",
     "卷迁移闸": "空桩待实装",
@@ -26,18 +25,32 @@ from app.modules import 影卷栈
     "层哈希对拍": "空桩待实装"
 }
 
+实装说明 = {
+    "只读挂载钉": "已实装：声明只读落只读钉证，升层代与可写差分闸钉，缺钉错码只读钉空",
+}
+
+
 def 初始化库() -> None:
     c = 连接()
     try:
         影卷栈.初始化(c)
+        只读挂载钉.初始化(c)
         for 名, 说明 in 空桩说明.items():
             c.execute(
                 "INSERT OR IGNORE INTO 空桩(名,说明,态) VALUES(?,?,?)",
                 (名, 说明, "空"),
             )
+        for 名, 说明 in 实装说明.items():
+            c.execute(
+                "INSERT INTO 空桩(名,说明,态) VALUES(?,?,?) "
+                "ON CONFLICT(名) DO UPDATE SET 说明=excluded.说明, 态=excluded.态",
+                (名, 说明, "实"),
+            )
         if c.execute("SELECT COUNT(*) FROM 卷册").fetchone()[0] == 0:
             影卷栈.演示清台(c)
         else:
             c.commit()
+        只读挂载钉.拉起修齐(c)
+        只读挂载钉.备种(c)
     finally:
         c.close()

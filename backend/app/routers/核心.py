@@ -1,8 +1,8 @@
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 from app.db import 连接
-from app.modules import 影卷栈
+from app.modules import 影卷栈, 只读挂载钉
 
 api = APIRouter()
 
@@ -94,7 +94,10 @@ def 核():
 def 清台():
     c = 连接()
     try:
-        return 影卷栈.演示清台(c)
+        影卷栈.演示清台(c)
+        只读挂载钉.清台清钉(c)
+        只读挂载钉.备种(c)
+        return 影卷栈.总览(c)
     finally:
         c.close()
 
@@ -156,5 +159,84 @@ def 封印(body: 回滚体):
         return 影卷栈.封印回滚点(c, body.卷号, body.目标快照)
     except 影卷栈.影卷异常 as e:
         raise HTTPException(400, str(e)) from e
+    finally:
+        c.close()
+
+
+class 钉体(BaseModel):
+    # 只钉号系统生成，禁运营手填：多带字段直接 422
+    model_config = ConfigDict(extra="forbid")
+    快照号: str
+
+
+@api.post("/声明只读")
+def 声明只读(body: 钉体):
+    c = 连接()
+    try:
+        return 只读挂载钉.声明只读(c, body.快照号)
+    except 影卷栈.影卷异常 as e:
+        raise HTTPException(400, str(e)) from e
+    finally:
+        c.close()
+
+
+@api.post("/解除只读")
+def 解除只读(body: 钉体):
+    c = 连接()
+    try:
+        return 只读挂载钉.解除只读(c, body.快照号)
+    except 影卷栈.影卷异常 as e:
+        raise HTTPException(400, str(e)) from e
+    finally:
+        c.close()
+
+
+@api.post("/演示抽钉")
+def 演示抽钉(body: 钉体):
+    c = 连接()
+    try:
+        return 只读挂载钉.演示抽钉(c, body.快照号)
+    finally:
+        c.close()
+
+
+@api.post("/升层代")
+def 升层代(body: 钉体):
+    c = 连接()
+    try:
+        return 只读挂载钉.升层代(c, body.快照号)
+    except 影卷栈.影卷异常 as e:
+        raise HTTPException(400, str(e)) from e
+    finally:
+        c.close()
+
+
+@api.post("/可写差分")
+def 可写差分(body: 钉体):
+    c = 连接()
+    try:
+        return 只读挂载钉.可写差分(c, body.快照号)
+    except 影卷栈.影卷异常 as e:
+        raise HTTPException(400, str(e)) from e
+    finally:
+        c.close()
+
+
+@api.get("/只读栏")
+def 只读栏():
+    c = 连接()
+    try:
+        return 只读挂载钉.只读栏(c)
+    finally:
+        c.close()
+
+
+@api.get("/只读核证")
+def 只读核证(快照号: str):
+    c = 连接()
+    try:
+        return 只读挂载钉.核证(c, 快照号)
+    except 影卷栈.影卷异常 as e:
+        raise HTTPException(404, str(e)) from e
     finally:
         c.close()
